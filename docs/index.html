@@ -12,7 +12,7 @@
 <main>
   <section class="intro brief-intro">
     <div><h1>每日快訊</h1><p>台股與美股的市場行情與盤前觀察重點。</p></div>
-    <div class="brief-controls"><label for="brief-day">快訊日期</label><select id="brief-day"></select><label for="brief-size">文字大小</label><select id="brief-size" aria-label="每日快訊文字大小"><option value="normal">正常</option><option value="large">大字</option></select></div>
+    <div class="brief-controls"><label for="brief-day">快訊日期</label><select id="brief-day"></select><span class="brief-size-label">文字大小</span><div class="brief-size-buttons" role="group" aria-label="每日快訊文字大小"><button type="button" data-brief-size="normal" aria-pressed="true">正常</button><button type="button" data-brief-size="large" aria-pressed="false">大字</button></div></div>
   </section>
   <p id="brief-status" class="brief-status" role="status" hidden>目前沒有每日快訊。</p>
   <iframe id="brief-frame" class="brief-frame" title="每日快訊" hidden></iframe>
