@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="全球市場新聞的情緒分數、關鍵字與歷史新聞">
+<title>AI 產業新聞情緒｜市場觀測</title><link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="dashboard.css?v=5">
+<script defer src="archive.js"></script><script defer src="model.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">▥</span> 市場觀測</div><nav class="site-nav" aria-label="網站分頁"><a href="index.html">每日快訊</a><a href="sentiment.html" aria-current="page">新聞情緒</a></nav></header>
+<main>
+  <section class="intro">
+    <h1>AI 產業新聞情緒</h1>
+    <div class="update-stamp"><strong>資料更新時間</strong> <span>台北時間 <time id="updated-at">—</time></span></div>
+  </section>
+  <section class="executive" aria-label="AI 投資情緒總覽">
+    <div>
+      <h2>全球 AI 投資情緒指數</h2>
+      <div class="index-line"><strong id="average"></strong><span class="score-max">/ 100</span><span id="mood"></span><span id="index-delta"></span></div>
+      <p id="index-summary" class="index-summary"></p>
+      <div class="scale"><i id="marker"></i></div>
+      <div class="scale-labels"><span>0 極度恐慌</span><span>50 中性</span><span>100 極度貪婪</span></div>
+      <ol id="top-tags" class="top-tags executive-keywords" aria-label="最常見關鍵字前三名"></ol>
+    </div>
+    <figure class="trend">
+      <figcaption><h2 id="trend-title">AI 情緒走勢</h2><span id="trend-coverage" aria-live="polite"></span></figcaption>
+      <div class="trend-plot">
+        <canvas id="trend-line" role="img" aria-label="全球 AI 投資情緒指數走勢" tabindex="0"></canvas>
+        <div id="trend-tooltip" class="trend-tooltip" role="status" hidden></div>
+      </div>
+      <div id="trend-controls" class="trend-controls" hidden>
+        <button id="trend-prev" type="button">← 較早</button>
+        <button id="trend-next" type="button">較新 →</button>
+      </div>
+    </figure>
+  </section>
+  <section class="drivers" aria-label="影響 AI 投資情緒的新聞，發布時間為台北時間">
+    <article><h2 class="positive">推升熱度</h2><ol id="drivers-up"></ol></article>
+    <article><h2 class="negative">拖累熱度</h2><ol id="drivers-down"></ol></article>
+  </section>
+  <section id="markets">
+    <div class="section-heading"><h2>核心 AI 市場</h2><button id="clear-market" hidden>顯示全部市場</button></div>
+    <div id="market-grid" class="market-grid"></div>
+    <details class="secondary-markets"><summary id="other-market-title">其他市場</summary><div id="other-market-grid" class="market-grid"></div></details>
+  </section>
+  <section class="overview" aria-label="當日統計">
+    <article class="metric"><span>新聞樣本</span><strong id="total"></strong><small id="eligible"></small></article>
+    <article class="metric"><span>涵蓋市場</span><strong id="coverage"></strong><small>依新聞市場歸類</small></article>
+  </section>
+  <section id="news">
+    <div class="section-heading"><h2>新聞列表</h2><span class="result-count" id="result-count" role="status"></span></div>
+    <fieldset class="news-scope" id="news-scope"><legend class="sr-only">新聞範圍</legend>
+      <label><input type="radio" name="scope" value="ai" checked> AI 相關</label>
+      <label><input type="radio" name="scope" value="other"> 其他新聞</label>
+    </fieldset>
+    <div class="filters">
+      <input type="search" id="query" aria-label="搜尋新聞" placeholder="搜尋標題、摘要或 #關鍵字">
+      <select id="market-filter" aria-label="篩選市場"></select>
+      <select id="sort" aria-label="排序"><option value="recent">發布時間：最新優先</option><option value="low">情緒：低分優先</option><option value="high">情緒：高分優先</option></select>
+      <fieldset id="labels"><legend>分類（符合任一勾選分類）</legend></fieldset>
+    </div>
+    <div id="articles"></div>
+    <nav class="pagination" aria-label="新聞頁次"><button id="page-prev">上一頁</button><span id="page-number"></span><button id="page-next">下一頁</button></nav>
+  </section>
+  <footer>
+    <p>單篇由 LLM 依繁中摘要評估 AI 相關度 r 與投資熱度影響 s。單篇顯示分為 50 × (1 + s)。Reuters、Bloomberg、FT 原報或明確轉載權重 q 為 1，其餘來源為 0.6。</p>
+    <p>市場只採 r ≥ 0.3 的新聞，半衰期 24 小時、收縮項 1.5。歷史日以台北日終為截點，當日採開啟時刻。缺時刻以台北當日中午估算。沒有納入樣本的市場顯示破折號。</p>
+    <p>情緒與熱度以先前 90 天百分位換算，資料不足時以常態先驗估算。熱度需要前 30 個完整資料日，缺少時採情緒單項。兩項可用時權重為 70% 情緒與 30% 熱度，市場指數以 β＝0.3 平滑。</p>
+    <p>全球指數按有分數的市場加權，美國、台灣、南韓、中國大陸及日本權重為 2，其餘為 1。現階段使用新聞指標。</p>
+    <p>推升與拖累新聞按時間衰減後的新聞權重乘以情緒方向與強度（w × s）排序。日變化以台北前一日資料比較。</p>
+  </footer>
+</main>
+<noscript>請啟用 JavaScript 以瀏覽新聞與走勢。</noscript>
+</body></html>
