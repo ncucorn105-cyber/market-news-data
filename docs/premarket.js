@@ -2,9 +2,10 @@
 
 const datePicker = document.getElementById('brief-day');
 const report = document.getElementById('brief-frame');
-const sizePicker = document.getElementById('brief-size');
+const sizeButtons = document.querySelectorAll('[data-brief-size]');
 const dates = window.PREMARKET_DATES || [];
 let observer;
+let textSize = 'normal';
 
 const largeTextCSS = `body{font-size:20px!important;line-height:1.75!important}h1{font-size:40px!important}h2{font-size:25px!important}.card span,footer,header small{font-size:16px!important}.card strong{font-size:22px!important}.row{font-size:17px!important}.row{grid-template-columns:minmax(100px,auto) minmax(30px,1fr) minmax(65px,auto)!important}@media(max-width:550px){.card strong{font-size:20px!important}.body{padding:16px!important}}`;
 
@@ -13,7 +14,7 @@ function applyTextSize() {
     const doc = report.contentDocument;
     if (!doc?.head) return;
     let style = doc.getElementById('brief-large-text');
-    if (sizePicker.value === 'large') {
+    if (textSize === 'large') {
       if (!style) {
         style = doc.createElement('style');
         style.id = 'brief-large-text';
@@ -28,11 +29,18 @@ function applyTextSize() {
   }
 }
 
-try { sizePicker.value = localStorage.getItem('brief-text-size') === 'large' ? 'large' : 'normal'; } catch {}
-sizePicker.addEventListener('change', () => {
-  try { localStorage.setItem('brief-text-size', sizePicker.value); } catch {}
+function setTextSize(value) {
+  textSize = value;
+  for (const button of sizeButtons) button.setAttribute('aria-pressed', String(button.dataset.briefSize === value));
+  try { localStorage.setItem('brief-text-size', value); } catch {}
   applyTextSize();
-});
+}
+
+try { textSize = localStorage.getItem('brief-text-size') === 'large' ? 'large' : 'normal'; } catch {}
+for (const button of sizeButtons) {
+  button.setAttribute('aria-pressed', String(button.dataset.briefSize === textSize));
+  button.addEventListener('click', () => setTextSize(button.dataset.briefSize));
+}
 
 function loadReport() {
   if (!dates.includes(datePicker.value)) return;
