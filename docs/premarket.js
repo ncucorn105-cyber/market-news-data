@@ -7,7 +7,19 @@ const dates = window.PREMARKET_DATES || [];
 let observer;
 let textSize = 'normal';
 
-const largeTextCSS = `body{font-size:20px!important;line-height:1.75!important}h1{font-size:40px!important}h2{font-size:25px!important}.card span,footer,header small{font-size:16px!important}.card strong{font-size:22px!important}.row{font-size:17px!important}.row{grid-template-columns:minmax(100px,auto) minmax(30px,1fr) minmax(65px,auto)!important}@media(max-width:550px){.card strong{font-size:20px!important}.body{padding:16px!important}}`;
+const largeTextCSS = `
+  body { font-size: 24px; line-height: 1.7; }
+  h1 { font-size: 42px; }
+  h2 { font-size: 30px; }
+  header small, footer, .card span { font-size: 18px; }
+  .card strong { font-size: 24px; }
+  .card { overflow-wrap: anywhere; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row {
+    font-size: 19px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(12px, 1fr) max-content;
+  }
+`;
 
 function applyTextSize() {
   try {
