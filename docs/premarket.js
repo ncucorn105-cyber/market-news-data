@@ -56,12 +56,15 @@ for (const button of sizeButtons) {
 
 function loadReport() {
   if (!dates.includes(datePicker.value)) return;
-  const file = 'briefs/' + datePicker.value + '.html';
+  const key = datePicker.value;
+  const day = key.slice(0, 10);
+  const evening = key.endsWith('-evening');
+  const file = 'briefs/' + key + '.html';
   observer?.disconnect();
-  report.title = datePicker.value + ' 台股與美股每日快訊';
-  if (window.dailyBriefs && datePicker.value !== '2026-11-24') {
+  report.title = day + (evening ? ' 晚報' : ' 早報');
+  if (window.dailyBriefs?.[key] && key !== '2026-11-24') {
     report.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-    report.srcdoc = window.dailyBriefs[datePicker.value];
+    report.srcdoc = window.dailyBriefs[key];
   } else {
     report.removeAttribute('sandbox');
     report.removeAttribute('srcdoc');
@@ -69,7 +72,9 @@ function loadReport() {
   }
   report.hidden = false;
   const url = new URL(location.href);
-  url.searchParams.set('date', datePicker.value);
+  url.searchParams.set('date', day);
+  if (evening) url.searchParams.set('edition', 'evening');
+  else url.searchParams.delete('edition');
   history.replaceState(null, '', url);
 }
 
@@ -89,10 +94,16 @@ report.addEventListener('load', () => {
   }
 });
 
-for (const day of dates) datePicker.add(new Option(day, day));
+for (const key of dates) {
+  const label = key.endsWith('-evening') ? '晚報' : '早報';
+  datePicker.add(new Option(`${key.slice(0, 10)} ${label}`, key));
+}
 if (dates.length) {
-  const requested = new URLSearchParams(location.search).get('date');
+  const params = new URLSearchParams(location.search);
+  const day = params.get('date');
+  const requested = params.get('edition') === 'evening' ? `${day}-evening` : day;
   if (dates.includes(requested)) datePicker.value = requested;
+  else if (dates.includes(day)) datePicker.value = day;
   datePicker.addEventListener('change', loadReport);
   loadReport();
 } else {
